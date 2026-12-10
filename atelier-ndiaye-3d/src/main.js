@@ -62,7 +62,7 @@ function showLook(next){
  active=(next+looks.length)%looks.length;
  const destination=active*4.6;
  gsap.to(track.position,{x:-destination,duration:.95,ease:"power3.inOut"});
- gsap.to(target,{x:destination,y:2.35,z:0,duration:.95,ease:"power3.inOut"});
+ gsap.to(target,{x:0,y:2.35,z:0,duration:.95,ease:"power3.inOut"});
  gsap.to(camera,{fov:29,duration:.55,ease:"power2.out",onUpdate:()=>camera.updateProjectionMatrix()});
  gsap.to({v:yaw},{v:0,duration:.8,ease:"power2.out",onUpdate:function(){yaw=this.targets()[0].v}});
  nameEl.textContent=looks[active].name;indexEl.textContent=String(active+1).padStart(2,"0")+" / 04";
