@@ -24,10 +24,61 @@ const base=new THREE.Mesh(new THREE.CylinderGeometry(.52,.55,.16,48),mat("#17151
 const robe=garment("robe","#4d3025",-5.4,-1.5,1.05);garment("tee","#ded6c8",-1.8,-2.3,.9);garment("pull","#55504a",2,-2.2,.95);garment("body","#875d4b",5.5,-1.4);
 function rail(x,z){box(4.4,.07,.07,brass,x,4.4,z);for(const dx of [-2,2]){box(.07,4.4,.07,brass,x+dx,2.2,z);box(.45,.08,.55,brass,x+dx,.05,z)}for(let i=0;i<7;i++){const h=new THREE.Mesh(new THREE.TorusGeometry(.12,.018,6,16,Math.PI),brass);h.position.set(x-1.55+i*.52,4.13,z);h.rotation.z=Math.PI;scene.add(h);const shirt=new THREE.Mesh(new THREE.BoxGeometry(.42,.95,.12),fabric[i%4]);shirt.position.set(x-1.55+i*.52,3.48,z);shirt.castShadow=true;scene.add(shirt)}}
 rail(-5.2,3.6);rail(5.2,3.6);box(3.4,1.05,.85,mat("#171310",.26,.32),0,.52,5.1);box(3.45,.06,.9,brass,0,1.08,5.1);
-const ambient=new THREE.HemisphereLight("#e9d8bd","#21170f",1.35);scene.add(ambient);const key=new THREE.SpotLight("#ffe0b0",180,35,Math.PI/5,.55,1.5);key.position.set(-5,8,6);key.target.position.set(0,1,0);key.castShadow=true;scene.add(key,key.target);const fill=new THREE.PointLight("#d4b17a",65,22);fill.position.set(5,4,1);scene.add(fill);const back=new THREE.PointLight("#8b6740",45,18);back.position.set(0,4,-6);scene.add(back);
-const path=[{x:8.8,y:5.3,z:13.5,tx:0,ty:1.7,tz:0},{x:5.8,y:3.7,z:8.8,tx:0,ty:2,tz:-1},{x:-5.7,y:3.5,z:7.4,tx:-4.6,ty:2,tz:-1.5},{x:0,y:3.4,z:9.8,tx:0,ty:1.7,tz:5},{x:6.5,y:3.8,z:7.8,tx:5,ty:2,tz:3}];
-const progress={v:0};gsap.to(progress,{v:1,ease:"none",scrollTrigger:{trigger:".hero",start:"top top",end:"bottom top",scrub:1}});
+
+// Moving luxury clothing conveyor: a continuous rail with individually suspended pieces.
+const conveyor=new THREE.Group();scene.add(conveyor);
+const railMat=mat("#b18b55",.24,.86);
+const railBar=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,15,20),railMat);
+railBar.rotation.z=Math.PI/2;railBar.position.set(0,4.35,-.25);conveyor.add(railBar);
+for(const x of [-7.2,7.2]){
+ const post=new THREE.Mesh(new THREE.CylinderGeometry(.045,.055,4.4,16),railMat);post.position.set(x,2.2,-.25);conveyor.add(post);
+ const foot=new THREE.Mesh(new THREE.CylinderGeometry(.32,.38,.12,24),mat("#28221b",.3,.45));foot.position.set(x,.08,-.25);conveyor.add(foot);
+}
+const movingPieces=[];
+const palette=["#5b382d","#e1d8ca","#57524c","#91634d","#282522","#b7a58e","#6c493b","#d2c5b3"];
+function hangingPiece(i){
+ const root=new THREE.Group();root.position.set(-6.3+i*1.15,0,-.25);conveyor.add(root);
+ const color=mat(palette[i%palette.length],.94);
+ const hook=new THREE.Mesh(new THREE.TorusGeometry(.12,.018,8,18,Math.PI),railMat);hook.rotation.z=Math.PI;hook.position.y=4.12;root.add(hook);
+ const stem=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.22,8),railMat);stem.position.y=3.98;root.add(stem);
+ const hanger=new THREE.Mesh(new THREE.ConeGeometry(.34,.22,3),railMat);hanger.rotation.z=Math.PI;hanger.scale.set(1,.42,.22);hanger.position.y=3.82;root.add(hanger);
+ const shape=i%4;
+ if(shape===0){
+  const bod=new THREE.Mesh(new THREE.CylinderGeometry(.23,.52,1.72,32,1,true),color);bod.position.y=2.75;root.add(bod);
+  const top=new THREE.Mesh(new THREE.SphereGeometry(.25,18,12),color);top.scale.set(1,.55,.65);top.position.y=3.57;root.add(top);
+ }else{
+  const torso=new THREE.Mesh(new THREE.BoxGeometry(shape===2?.82:.78,1.22,.16),color);torso.position.y=3.05;root.add(torso);
+  for(const side of [-1,1]){
+   const sleeve=new THREE.Mesh(new THREE.BoxGeometry(.27,.72,.15),color);sleeve.position.set(side*.48,3.25,0);sleeve.rotation.z=side*.28;root.add(sleeve);
+  }
+  if(shape===2){const collar=new THREE.Mesh(new THREE.TorusGeometry(.13,.025,8,20),mat("#b18b55",.4,.5));collar.position.set(0,3.68,.09);root.add(collar)}
+  if(shape===3){const lower=new THREE.Mesh(new THREE.CylinderGeometry(.34,.48,.55,24),color);lower.position.y=2.16;root.add(lower)}
+ }
+ movingPieces.push(root);
+}
+for(let i=0;i<13;i++)hangingPiece(i);
+\nconst ambient=new THREE.HemisphereLight("#e9d8bd","#21170f",1.35);scene.add(ambient);const key=new THREE.SpotLight("#ffe0b0",180,35,Math.PI/5,.55,1.5);key.position.set(-5,8,6);key.target.position.set(0,1,0);key.castShadow=true;scene.add(key,key.target);const fill=new THREE.PointLight("#d4b17a",65,22);fill.position.set(5,4,1);scene.add(fill);const back=new THREE.PointLight("#8b6740",45,18);back.position.set(0,4,-6);scene.add(back);
+const progress={v:0};
+gsap.to(progress,{v:1,ease:"none",scrollTrigger:{trigger:"body",start:"top top",end:"bottom bottom",scrub:1.4}});
 function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()}window.addEventListener("resize",resize);resize();
-let px=0,py=0;window.addEventListener("pointermove",e=>{px=(e.clientX/innerWidth-.5)*.22;py=(e.clientY/innerHeight-.5)*.12},{passive:true});
-function animate(){requestAnimationFrame(animate);const p=Math.min(progress.v*(path.length-1),path.length-1e-5),i=Math.min(Math.floor(p),path.length-2),t=p-i,a=path[i],b=path[i+1];camera.position.set(THREE.MathUtils.lerp(a.x,b.x,t)+px,THREE.MathUtils.lerp(a.y,b.y,t)-py,THREE.MathUtils.lerp(a.z,b.z,t));camera.lookAt(THREE.MathUtils.lerp(a.tx,b.tx,t),THREE.MathUtils.lerp(a.ty,b.ty,t),THREE.MathUtils.lerp(a.tz,b.tz,t));robe.rotation.y=Math.sin(performance.now()*.00035)*.035;renderer.render(scene,camera)}animate();
+let pointerX=0,pointerY=0,dragging=false,lastX=0;
+canvas.addEventListener("pointerdown",e=>{dragging=true;lastX=e.clientX;canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener("pointerup",()=>dragging=false);canvas.addEventListener("pointercancel",()=>dragging=false);
+canvas.addEventListener("pointermove",e=>{if(dragging){pointerX+=(e.clientX-lastX)*.006;lastX=e.clientX;pointerY=THREE.MathUtils.clamp((e.clientY/innerHeight-.5)*.4,-.2,.2)}},{passive:true});
+function animate(){
+ requestAnimationFrame(animate);
+ const time=performance.now()*.00022;
+ const p=progress.v;
+ // The garments glide along the rail in a seamless loop.
+ movingPieces.forEach((piece,i)=>{piece.position.x=(((-6.3+i*1.15+time*1.5+7.0)%15)+15)%15-7.0;piece.rotation.y=Math.sin(time*1.8+i*.7)*.045});
+ const angle=time*.24+pointerX+p*.65;
+ const radius=THREE.MathUtils.lerp(12.8,8.2,Math.sin(p*Math.PI));
+ const zoom=THREE.MathUtils.lerp(39,31,Math.sin(p*Math.PI));
+ camera.fov=zoom;camera.updateProjectionMatrix();
+ camera.position.set(Math.sin(angle)*radius,3.15+Math.sin(time*.7)*.12+pointerY,Math.cos(angle)*radius);
+ camera.lookAt(Math.sin(angle+.55)*.5,2.35,-.25);
+ robe.rotation.y=Math.sin(time*1.4)*.035;
+ renderer.render(scene,camera);
+}
+animate();
 window.addEventListener("load",()=>setTimeout(()=>document.querySelector("#loader").classList.add("done"),700));
